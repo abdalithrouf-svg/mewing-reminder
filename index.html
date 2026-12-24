@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مذكّر الميونج | Mewing Reminder</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #10b981;
+      --danger: #ef4444;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 1. الهووك العلوي */
+    .hook-card {
+      background: #e5e7eb;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hook-title {
+      font-size: 1.9rem;
+      font-weight: 900;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .boom {
+      display: inline-block;
+      animation: pulseBoom 1.3s infinite ease-in-out;
+    }
+
+    @keyframes pulseBoom {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.28) rotate(8deg); }
+    }
+
+    .hook-badge {
+      display: inline-block;
+      margin-top: 8px;
+      background: #111827;
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    /* 2. بطاقة المنبه الدوري */
+    .timer-card {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.12);
+    }
+
+    .timer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .timer-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #f59e0b;
+      font-weight: 700;
+    }
+
+    .next-ring {
+      text-align: center;
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin: 10px 0;
+      color: #92400e;
+      direction: ltr;
+    }
+
+    .intervals {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .intervals button {
+      border: 1px solid #f59e0b;
+      background: #fff;
+      color: #92400e;
+      padding: 7px 4px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .intervals button.active {
+      background: #f59e0b;
+      color: #fff;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary { background: #111827; color: #fff; }
+    .btn-done { background: var(--green); color: #fff; }
+    .btn-snooze { background: #fff; color: #111827; border: 1px solid var(--border); }
+    .btn-prayer { background: #0f766e; color: #fff; }
+
+    .dnd-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #d97706;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dnd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dnd-row input[type="time"] {
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 0.85rem;
+    }
+
+    /* 3. شريط النصائح */
+    .tip-card {
+      background: var(--blue-soft);
+      border: 2px solid #93c5fd;
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .tip-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    .tip-text {
+      font-size: 1.02rem;
+      line-height: 1.55;
+      min-height: 54px;
+      margin: 0 0 12px 0;
+      font-weight: 600;
+    }
+
+    .tip-nav {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tip-nav button {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #prevTipBtn {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    #prevTipBtn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #nextTipBtn {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    /* 4. صندوق الفيديو السفلي 51701.mp4 */
+    .media-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .media-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .video-wrap {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .video-wrap video {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .media-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .media-controls button {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .share-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      background: #111827;
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    /* نافذة التذكير داخل الصفحة */
+    .alert-banner {
+      display: none;
+      position: fixed;
+      inset-inline: 16px;
+      bottom: 16px;
+      max-width: 428px;
+      margin: auto;
+      background: #111827;
+      color: #fff;
+      padding: 16px;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      z-index: 999;
+    }
+
+    .alert-banner.show {
+      display: block;
+    }
+
+    .alert-banner h3 {
+      margin: 0 0 6px 0;
+      font-size: 1.05rem;
+    }
+
+    .alert-banner p {
+      margin: 0 0 12px 0;
+      font-size: 0.9rem;
+      color: #d1d5db;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 1. الهووك -->
+    <div class="hook-card" id="hookCard" title="اضغط لتغيير العبارة التحفيزية">
+      <h1 class="hook-title">
+        <span class="boom">💥</span>
+        <span>لا تنسى!</span>
+        <span class="boom">💥</span>
+      </h1>
+      <div class="hook-badge" id="hookBadge">It's time to glow up ✨</div>
+    </div>
+
+    <!-- 2. المنبه الدوري الذكي -->
+    <div class="timer-card">
+      <div class="timer-header">
+        <h2>🔔 تذكير الـ Mewing</h2>
+        <span class="status-pill" id="statusPill">متوقف</span>
+      </div>
+
+      <div class="next-ring" id="nextRingText">--:--</div>
+
+      <div class="intervals" id="intervalGroup">
+        <button data-min="15">15 د</button>
+        <button data-min="30" class="active">30 د</button>
+        <button data-min="45">45 د</button>
+        <button data-min="60">60 د</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="toggleBtn">بدء التذكير</button>
+        <button class="btn btn-done" id="doneBtn">سويت ✓ (<span id="doneCount">0</span>)</button>
+        <button class="btn btn-snooze" id="snoozeBtn">غفوة 5 د</button>
+      </div>
+
+      <div class="dnd-box">
+        <div class="dnd-row">
+          <button class="btn btn-prayer" id="prayerBtn" style="flex:0 0 auto; padding:6px 12px;">🕌 وضع الصلاة (15 د)</button>
+          <span id="prayerStatus" style="font-size:0.8rem; color:#0f766e; font-weight:700;"></span>
+        </div>
+        <div class="dnd-row">
+          <label>🌙 ساعات النوم (عدم إزعاج):</label>
+          <div dir="ltr">
+            <input type="time" id="sleepStart" value="23:00" /> -
+            <input type="time" id="sleepEnd" value="06:00" />
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="screenOnlyCheck" checked />
+          <span>تنبيه فقط إذا كنت فاتح الشاشة / الجوال</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 3. النصائح العشوائية بدون ترقيم + رجوع لخطوة واحدة فقط -->
+    <div class="tip-card">
+      <div class="tip-label">💡 نصيحة سريعة</div>
+      <p class="tip-text" id="tipText"></p>
+      <div class="tip-nav">
+        <button id="prevTipBtn" disabled>→ السابقة</button>
+        <button id="nextTipBtn">التالية ←</button>
+      </div>
+    </div>
+
+    <!-- 4. الفيديو السفلي المباشر 51701.mp4 -->
+    <div class="media-card">
+      <div class="media-title">MEWING</div>
+      <div class="video-wrap">
+        <video id="mewVideo" src="51701.mp4" autoplay loop muted playsinline></video>
+      </div>
+      <div class="media-controls">
+        <button id="playPauseVideoBtn">⏸ إيقاف مؤقت</button>
+        <button id="restartVideoBtn">↺ إعادة</button>
+      </div>
+    </div>
+
+    <button class="share-btn" id="shareBtn">🔗 نسخ رابط الموقع للمشاركة</button>
+  </div>
+
+  <!-- نافذة التنبيه -->
+  <div class="alert-banner" id="alertBanner">
+    <h3>💥 وقت الـ Mewing!</h3>
+    <p>ارفع لسانك كامل لسقف الحلق، سكّر شفايفك بلطف، وتنفّس من أنفك.</p>
+    <div class="btn-row">
+      <button class="btn btn-done" id="bannerDoneBtn">سويت ✓</button>
+      <button class="btn btn-snooze" id="bannerSnoozeBtn">غفوة 5 د</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== 1. عبارات الهووك =====
+    const hookPhrases = [
+      "It's time to glow up ✨",
+      "Lock in! 🔥",
+      "Jawline in progress ⚡",
+      "Keep your posture sharp 👑",
+      "Quiet focus, strong results 💪"
+    ];
+    const hookBadge = document.getElementById("hookBadge");
+    document.getElementById("hookCard").addEventListener("click", () => {
+      const next = hookPhrases[Math.floor(Math.random() * hookPhrases.length)];
+      hookBadge.textContent = next;
+    });
+
+    // ===== 2. بنك النصائح العشوائي (رجوع شريحة واحدة فقط) =====
+    const tips = [
+      "ارفع لسانك بالكامل لسقف الحلق، مش بس الطرف الأمامي.",
+      "تنفّس من أنفك دائماً؛ الفم المفتوح يفسد وضعية الوجه مع الوقت.",
+      "الأسنان تتلامس بخفة أو تكون متباعدة قليلاً بدون شد أو ضغط.",
+      "الشفاه مغلقة بهدوء وبدون انقباض في عضلات الخد.",
+      "عدّل وضعية رقبتك (Chin tuck): ارجع رأسك للخلف قليلاً كأنك تلمس جداراً وهمياً.",
+      "عند بلع الريق، خلّي اللسان يضغط لأعلى باتجاه سقف الحلق بدون تحريك الخدود.",
+      "تذكّر: الميونج عادة يومية مستمرة، مش تمرين ضغط قوي لدقائق.",
+      "لا تشد فكك بقوة حتى ما تسبب ألم في مفصل الفك (TMJ).",
+      "خذ نفس عميق من الأنف وأرخِ أكتافك لأسفل.",
+      "ثبّت وسط وآخر اللسان، وخاصة عند حرف (N) أو صوت (NG).",
+      "قلل الشرب من المصاصة لأنها تشغّل عضلات الخد بشكل خاطئ.",
+      "إذا كنت جالساً على الجوال، ارفع الجوال لمستوى عينك بدل ما تنحني برقبتك.",
+      "الاستمرارية الهادئة تغلب الحماس المؤقت. كمّل بهدوء.",
+      "كل ما تفتكر الميونج، اعتبرها نقطة إضافية لتركيزك.",
+      "النوم على الظهر أو بوضعية مريحة مع تنفس أنفي يساعد على ثبات العادة.",
+      "لو لسانك تعب بالبداية، هذا طبيعي جداً؛ أرخه وارجع بعد شوي.",
+      "ارفع رأسك: ثقتك ووقفتك تغيّر مظهرك فوراً قبل أي نتيجة أخرى.",
+      "الفك القوي يبدأ بوضعية صحيحة، مش بشد مبالغ فيه.",
+      "حاول تربط التذكير بعادة يومية مثل شرب الماء أو فتح الجوال.",
+      "انطق كلمة 'SING' وتوقف عند حرف الـ G: هذا هو مكان آخر اللسان الصحيح.",
+      "وجهك يعكس عاداتك اليومية؛ اختر العادات الصح.",
+      "الالتزام البسيط كل يوم يصنع فرقاً كبيراً بعد أشهر.",
+      "خلي فكك مرتاحاً وتركيزك عالياً — هذا هو السر الحقيقي.",
+      "لا تستعجل النتائج؛ ركّز على جعل الوضعية طبيعية وتلقائية.",
+      "راقب نفسك وأنت تقرأ هذه النصيحة: هل لسانك في مكانه الآن؟"
+    ];
+
+    let currentTipIdx = Math.floor(Math.random() * tips.length);
+    let lastTipIdx = null; // شريحة واحدة فقط للرجوع
+
+    const tipText = document.getElementById("tipText");
+    const prevTipBtn = document.getElementById("prevTipBtn");
+    const nextTipBtn = document.getElementById("nextTipBtn");
+
+    function renderTip() {
+      tipText.textContent = tips[currentTipIdx];
+      prevTipBtn.disabled = lastTipIdx === null;
+    }
+
+    nextTipBtn.addEventListener("click", () => {
+      lastTipIdx = currentTipIdx;
+      let nextIdx = currentTipIdx;
+      while (nextIdx === currentTipIdx) {
+        nextIdx = Math.floor(Math.random() * tips.length);
+      }
+      currentTipIdx = nextIdx;
+      renderTip();
+    });
+
+    prevTipBtn.addEventListener("click", () => {
+      if (lastTipIdx !== null) {
+        currentTipIdx = lastTipIdx;
+        lastTipIdx = null; // تصفير بعد الرجوع لشريحة واحدة فقط
+        renderTip();
+      }
+    });
+
+    renderTip();
+
+    // ===== 3. المنبه الدوري الذكي وحماية النوم/الصلاة =====
+    let intervalMinutes = 30;
+    let isRunning = false;
+    let nextRingTime = null;
+    let prayerUntil = null;
+    let pendingAlert = false;
+    let doneCount = Number(localStorage.getItem("mewDoneCount") || 0);
+    let tickTimer = null;
+
+    const statusPill = document.getElementById("statusPill");
+    const nextRingText = document.getElementById("nextRingText");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const doneBtn = document.getElementById("doneBtn");
+    const snoozeBtn = document.getElementById("snoozeBtn");
+    const doneCountEl = document.getElementById("doneCount");
+    const prayerBtn = document.getElementById("prayerBtn");
+    const prayerStatus = document.getElementById("prayerStatus");
+    const sleepStartEl = document.getElementById("sleepStart");
+    const sleepEndEl = document.getElementById("sleepEnd");
+    const screenOnlyCheck = document.getElementById("screenOnlyCheck");
+    const alertBanner = document.getElementById("alertBanner");
+
+    doneCountEl.textContent = doneCount;
+
+    document.querySelectorAll("#intervalGroup button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#intervalGroup button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        intervalMinutes = Number(btn.dataset.min);
+        if (isRunning) scheduleNext(intervalMinutes);
+      });
+    });
+
+    function playSoftBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function isInSleepHours() {
+      const now = new Date();
+      const cur = now.getHours() * 60 + now.getMinutes();
+      const [sh, sm] = sleepStartEl.value.split(":").map(Number);
+      const [eh, em] = sleepEndEl.value.split(":").map(Number);
+      const start = sh * 60 + sm;
+      const end = eh * 60 + em;
+      if (start <= end) return cur >= start && cur < end;
+      return cur >= start || cur < end;
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function scheduleNext(mins) {
+      nextRingTime = Date.now() + mins * 60 * 1000;
+      nextRingText.textContent = formatTime(nextRingTime);
+    }
+
+    function triggerReminder() {
+      if (prayerUntil && Date.now() < prayerUntil) {
+        scheduleNext(5);
+        return;
+      }
+      if (isInSleepHours()) {
+        scheduleNext(intervalMinutes);
+        return;
+      }
+      if (screenOnlyCheck.checked && document.hidden) {
+        pendingAlert = true;
+        return;
+      }
+      pendingAlert = false;
+      alertBanner.classList.add("show");
+      playSoftBeep();
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("💥 لا تنسى الـ Mewing!", {
+          body: "ارفع لسانك لسقف الحلق وتنفس من أنفك."
+        });
+      }
+      scheduleNext(intervalMinutes);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && pendingAlert && isRunning) {
+        triggerReminder();
+      }
+    });
+
+    function tick() {
+      if (!isRunning) return;
+      if (prayerUntil && Date.now() >= prayerUntil) {
+        prayerUntil = null;
+        prayerStatus.textContent = "";
+      }
+      if (nextRingTime && Date.now() >= nextRingTime) {
+        triggerReminder();
+      }
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      isRunning = !isRunning;
+      if (isRunning) {
+        if ("Notification" in window && Notification.permission === "default") {
+          Notification.requestPermission();
+        }
+        statusPill.textContent = "يعمل";
+        toggleBtn.textContent = "إيقاف";
+        scheduleNext(intervalMinutes);
+        tickTimer = setInterval(tick, 1000);
+      } else {
+        statusPill.textContent = "متوقف";
+        toggleBtn.textContent = "بدء التذكير";
+        nextRingText.textContent = "--:--";
+        clearInterval(tickTimer);
+      }
+    });
+
+    function handleDone() {
+      doneCount++;
+      localStorage.setItem("mewDoneCount", doneCount);
+      doneCountEl.textContent = doneCount;
+      alertBanner.classList.remove("show");
+      if (isRunning) scheduleNext(intervalMinutes);
+    }
+
+    function handleSnooze() {
+      alertBanner.classList.remove("show");
+      if (isRunning) scheduleNext(5);
+    }
+
+    doneBtn.addEventListener("click", handleDone);
+    snoozeBtn.addEventListener("click", handleSnooze);
+    document.getElementById("bannerDoneBtn").addEventListener("click", handleDone);
+    document.getElementById("bannerSnoozeBtn").addEventListener("click", handleSnooze);
+
+    prayerBtn.addEventListener("click", () => {
+      prayerUntil = Date.now() + 15 * 60 * 1000;
+      prayerStatus.textContent = "موقوف حتى " + formatTime(prayerUntil);
+      alertBanner.classList.remove("show");
+    });
+
+    // ===== 4. التحكم بالفيديو السفلي =====
+    const mewVideo = document.getElementById("mewVideo");
+    const playPauseVideoBtn = document.getElementById("playPauseVideoBtn");
+    const restartVideoBtn = document.getElementById("restartVideoBtn");
+
+    playPauseVideoBtn.addEventListener("click", () => {
+      if (mewVideo.paused) {
+        mewVideo.play();
+        playPauseVideoBtn.textContent = "⏸ إيقاف مؤقت";
+      } else {
+        mewVideo.pause();
+        playPauseVideoBtn.textContent = "▶ تشغيل";
+      }
+    });
+
+    restartVideoBtn.addEventListener("click", () => {
+      mewVideo.currentTime = 0;
+      mewVideo.play();
+      playPauseVideoBtn.textContent = "⏸ إيقاف مؤقت";
+    });
+
+    // ===== 5. زر المشاركة =====
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        const btn = document.getElementById("shareBtn");
+        btn.textContent = "✅ تم نسخ الرابط!";
+        setTimeout(() => (btn.textContent = "🔗 نسخ رابط الموقع للمشاركة"), 2000);
+      } catch (e) {
+        prompt("انسخ الرابط التالي:", window.location.href);
+      }
+    });
+  </script>
+</body>
+</html>
